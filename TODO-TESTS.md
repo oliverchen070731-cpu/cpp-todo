@@ -29,3 +29,23 @@ Start a fresh process for each row. Use menu option `1` to add an item, `2` to v
 ## Known limitation
 
 An additional check confirmed that a line containing only an ideographic space (`U+3000`, also called a full-width space) is accepted and stored as an item. The current whitespace check recognizes ordinary spaces and tabs. This additional check is outside the original Milestone 1 cases.
+
+
+## Milestone 2 verification — December 10, 2026
+
+Built with Clang using C++17 and -Wall -Wextra -pedantic. All checks below and the 12 Milestone 1 regression checks passed. Menu option 3 is now valid; invalid-menu regression checks use 4 instead. List output now includes completion status.
+
+| Test | Steps | Expected and observed result |
+|---|---|---|
+| New item | Add A and view. | Pass. A is incomplete. |
+| Select and view twice | Add A and B, complete 2, view twice. | Pass. Both views show A incomplete and B complete. |
+| Already complete | Complete 1 twice. | Pass. Second attempt reports already complete. |
+| Duplicate titles | Add A twice and complete 1. | Pass. Only the first A is complete. |
+| Empty list | Choose 3 on an empty list. | Pass. Return to menu without requesting a number. |
+| Whitespace around number | Complete item using spaces and tabs around 2. | Pass. Only B is complete. |
+| Invalid numbers and recovery | Try blank, 0, -1, 3, abc, 1abc, 30 digits, 1 2 and +1 with two items. Then complete 1. | Pass. Invalid attempts preserve both items; a later valid attempt succeeds. |
+| EOF at number prompt | Add A, choose 3, then end input. | Pass. Exit normally without completion success. |
+| Restart | Complete A, exit, then start another process. | Pass. Exit immediately; new process starts empty. |
+| Leading zeros | Complete item 0001. | Pass. Item 1 is complete. |
+
+Additional invalid-number checks cover internal spaces and an explicit plus sign. Leading zeros are accepted. The existing full-width-space limitation remains reproducible.
